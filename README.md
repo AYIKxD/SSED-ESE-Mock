@@ -255,7 +255,7 @@ Run all commands from the repository root (the relative paths in `verify.env` as
 | **Lab 3** | `./terraform`; `TF_EXPECT_DESTROYED=false`; destroy log at `./terraform/destroy.log` | You ran `terraform destroy` (set `TF_EXPECT_DESTROYED=true` and save the log) or used another directory |
 | **Lab 4** | `./k8s`; namespace `default`; Deployment `ssed-frontend`; Services `ssed-frontend-svc` and `ssed-backend-svc`; min replicas `3`; `K8S_SERVICE_URL` blank (uses port-forward) | Your manifest names/namespace/replica count differ, or you want to test a direct NodePort URL |
 | **Lab 5** | Chart `./helm/ssed-makeup`; release `ssed-release`; tags `1.0.0`/`2.0.0`; values keys `image.tag`, `replicaCount`, `service.port` | Your chart path, release name, tags, or values key names differ |
-| **Lab 6** | Prometheus `http://127.0.0.1:9090`; rules `./monitoring/alerts.yml`; Grafana `http://127.0.0.1:3000` (`admin`/`admin`); `REQUIRE_FIRING_ALERT=false` | Your ports change, Grafana credentials change, or you are grading the live alert-firing simulation (`REQUIRE_FIRING_ALERT=true`) |
+| **Lab 6** | Prometheus `http://127.0.0.1:9090`; rules `./monitoring/alerts.yml`; Grafana `http://127.0.0.1:3002` (`admin`/`admin`); `REQUIRE_FIRING_ALERT=false` | Your ports change, Grafana credentials change, or you are grading the live alert-firing simulation (`REQUIRE_FIRING_ALERT=true`) |
 
 Notes:
 * `--strict` enforces stricter static checks: base images in Dockerfiles must be pinned (no untagged images or `:latest`) and `.gitignore` must exclude Terraform state (the repository `.gitignore` already does).
