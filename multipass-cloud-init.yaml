@@ -1,0 +1,11 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - ufw
+runcmd:
+  - [usermod, -aG, docker, ubuntu]
+  - [systemctl, enable, --now, docker]
+  - [ufw, allow, OpenSSH]
+  - [ufw, allow, 80/tcp]
+  - [ufw, --force, enable]

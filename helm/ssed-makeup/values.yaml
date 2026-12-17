@@ -8,7 +8,7 @@ replicaCount: 3
 service:
   type: NodePort
   port: 80
-  nodePort: 30080
+  nodePort: null
 
 backend:
   repository: localhost:5000/ssed-backend

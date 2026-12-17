@@ -7,3 +7,4 @@ dist/
 crash.log
 report.json
 junit.xml
+verify.local.env

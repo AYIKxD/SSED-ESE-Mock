@@ -106,7 +106,10 @@ Follow this port map to avoid port collisions across labs:
    * Build versioned images (e.g., `1.0.0`, avoiding `:latest`) using the registry naming expected by `verify.env`: `localhost:5000/ssed-frontend:1.0.0` and `localhost:5000/ssed-backend:1.0.0` (edit `verify.env` if you use different names or Docker Hub).
    * Push both tagged images to your running local registry (`localhost:5000`) or a cloud registry.
 2. **VM Deployment:**
-   * Launch a local Ubuntu VM instance using **Multipass** (or **VirtualBox**) with Docker installed.
+   * Launch a local Ubuntu VM instance using **Multipass** (or **VirtualBox**) with Docker installed. For Multipass, the supplied cloud-init file installs Docker and configures the VM firewall:
+     ```bash
+     multipass launch 22.04 --name ssed-vm --cpus 2 --memory 2G --disk 10G --cloud-init ./multipass-cloud-init.yaml
+     ```
    * Configure the VM's firewall (`ufw`) to allow only SSH and the required inbound web port (`80`):
      ```bash
      sudo ufw allow OpenSSH
@@ -235,7 +238,7 @@ Run all commands from the repository root (the relative paths in `verify.env` as
    ```bash
    chmod +x verify.sh
    ```
-2. Edit `verify.env` to match your local service names, VM IP/SSH credentials, registry tags, Helm keys, and ports.
+2. Edit `verify.env` to match your local service names, registry tags, Helm keys, and ports. Put machine-specific VM IP/SSH key settings in the ignored `verify.local.env`; it is loaded automatically after `verify.env`.
 3. Run verification for a specific lab (e.g., Lab 1) with verbose output:
    ```bash
    ./verify.sh -c verify.env --suite lab1 -v
@@ -260,6 +263,7 @@ Run all commands from the repository root (the relative paths in `verify.env` as
 Notes:
 * `--strict` enforces stricter static checks: base images in Dockerfiles must be pinned (no untagged images or `:latest`) and `.gitignore` must exclude Terraform state (the repository `.gitignore` already does).
 * `--allow-destructive` enables the live tests that delete a Kubernetes Pod and install/upgrade/rollback/uninstall the Helm chart in a temporary namespace. The cluster must be running and both Helm image tags must be available to it.
+* Lab 1 checks that the Compose backend itself has no published host port. If another Compose project owns localhost port `3000`, verification identifies that unrelated container instead of reporting it as this app's exposed backend.
 * Tests needing unavailable prerequisites (e.g., Docker, Terraform, `kubectl`, Helm, or a configured VM/SSH key) are reported as `SKIP`; any `FAIL` makes the script exit non-zero.
 
 ## Written Answers

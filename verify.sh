@@ -424,7 +424,20 @@ tc1_7_runtime_backend_isolation_negative() {
   local mapped_ports
   mapped_ports=$(docker port "$be_cid" || true)
   [[ -z "$mapped_ports" ]] || fail "Backend container exposes host ports at runtime: $mapped_ports"
-  assert_port_closed "127.0.0.1" "$BACKEND_INTERNAL_PORT"
+  if port_open "127.0.0.1" "$BACKEND_INTERNAL_PORT"; then
+    local own_project owner_cid owner_project owner_name
+    own_project=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$be_cid" 2>/dev/null || true)
+    while IFS= read -r owner_cid; do
+      [[ -z "$owner_cid" || "$owner_cid" == "$be_cid" ]] && continue
+      owner_project=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$owner_cid" 2>/dev/null || true)
+      if [[ -n "$owner_project" && "$owner_project" != "$own_project" ]]; then
+        owner_name=$(docker inspect -f '{{.Name}}' "$owner_cid" 2>/dev/null | sed 's#^/##')
+        echo "Backend has no host mapping; port $BACKEND_INTERNAL_PORT is occupied by unrelated container '$owner_name' (project '$owner_project')"
+        return 0
+      fi
+    done < <(docker ps --filter "publish=${BACKEND_INTERNAL_PORT}" --format '{{.ID}}')
+    fail "Security violation: backend port 127.0.0.1:${BACKEND_INTERNAL_PORT} is externally OPEN"
+  fi
   echo "Backend port ${BACKEND_INTERNAL_PORT} confirmed unreachable from host"
 }
 
@@ -1196,11 +1209,17 @@ load_config() {
       CONFIG_FILE="${args[$((i+1))]:-}"
     fi
   done
+  [[ -z "$CONFIG_FILE" && -f "./verify.env" ]] && CONFIG_FILE="./verify.env"
   [[ -z "$CONFIG_FILE" ]] && return 0
   [[ -f "$CONFIG_FILE" ]] || { echo "Config file not found: $CONFIG_FILE" >&2; exit 2; }
   [[ "$CONFIG_FILE" == */* ]] || CONFIG_FILE="./$CONFIG_FILE"
   # shellcheck disable=SC1090
   source "$CONFIG_FILE"
+  if [[ -f "./verify.local.env" && "$CONFIG_FILE" != "./verify.local.env" ]]; then
+    # Keep workstation-specific VM addresses and SSH key paths out of the shared profile.
+    # shellcheck disable=SC1091
+    source "./verify.local.env"
+  fi
 }
 
 parse_args() {

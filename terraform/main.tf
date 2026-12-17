@@ -19,20 +19,22 @@ resource "docker_network" "taskflow" {
 }
 
 resource "docker_image" "postgres" {
-  name = "postgres:16-alpine"
+  name         = "postgres:16-alpine"
+  keep_locally = true
 }
 
 resource "docker_image" "redis" {
-  name = "redis:7-alpine"
+  name         = "redis:7-alpine"
+  keep_locally = true
 }
 
 resource "docker_image" "frontend" {
-  name = "ssed-frontend:1.0.0"
+  name         = "ssed-frontend:1.0.0"
   keep_locally = true
 }
 
 resource "docker_image" "backend" {
-  name = "ssed-backend:1.0.0"
+  name         = "ssed-backend:1.0.0"
   keep_locally = true
 }
 
@@ -54,6 +56,11 @@ resource "docker_container" "postgres" {
   labels {
     label = "tier"
     value = "database"
+  }
+  volumes {
+    host_path      = abspath("${path.module}/../backend/db/init.sql")
+    container_path = "/docker-entrypoint-initdb.d/init.sql"
+    read_only      = true
   }
 }
 
@@ -83,7 +90,8 @@ resource "docker_container" "backend" {
     "JWT_SECRET=terraform_development_secret"
   ]
   networks_advanced {
-    name = docker_network.taskflow.name
+    name    = docker_network.taskflow.name
+    aliases = ["backend"]
   }
   labels {
     label = "project"
@@ -100,7 +108,7 @@ resource "docker_container" "frontend" {
   image = docker_image.frontend.image_id
   ports {
     internal = 80
-    external = 3001
+    external = 3003
   }
   networks_advanced {
     name = docker_network.taskflow.name
@@ -117,5 +125,5 @@ resource "docker_container" "frontend" {
 
 output "app_port" {
   description = "TaskFlow frontend host port"
-  value       = "http://localhost:3001"
+  value       = "http://localhost:3003"
 }

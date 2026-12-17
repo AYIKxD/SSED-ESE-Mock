@@ -26,6 +26,7 @@ docker run -d --name ssed-redis --network ssed-vm-net --restart unless-stopped \
   redis:7-alpine
 
 docker run -d --name ssed-backend --network ssed-vm-net --restart unless-stopped \
+  --network-alias backend \
   -e PORT=3000 \
   -e DATABASE_URL=postgresql://taskflow_user:change_this_db_password@ssed-postgres:5432/taskflow \
   -e REDIS_URL=redis://ssed-redis:6379 \
@@ -35,3 +36,7 @@ docker run -d --name ssed-backend --network ssed-vm-net --restart unless-stopped
 docker run -d --name ssed-frontend --network ssed-vm-net --restart unless-stopped \
   -p 80:80 \
   "${HOST_REGISTRY}/ssed-frontend:${TAG}"
+
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw --force enable
