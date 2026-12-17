@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ssed-backend
+  template:
+    metadata:
+      labels:
+        app: ssed-backend
+    spec:
+      containers:
+        - name: backend
+          image: localhost:5000/ssed-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATABASE_URL
+              value: postgresql://taskflow_user:change_this_db_password@ssed-postgres-svc:5432/taskflow
+            - name: REDIS_URL
+              value: redis://ssed-redis-svc:6379
+            - name: JWT_SECRET
+              value: kubernetes_local_development_secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssed-backend-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+  ports:
+    - port: 3000
+      targetPort: 3000

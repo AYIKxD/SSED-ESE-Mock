@@ -261,3 +261,25 @@ Notes:
 * `--strict` enforces stricter static checks: base images in Dockerfiles must be pinned (no untagged images or `:latest`) and `.gitignore` must exclude Terraform state (the repository `.gitignore` already does).
 * `--allow-destructive` enables the live tests that delete a Kubernetes Pod and install/upgrade/rollback/uninstall the Helm chart in a temporary namespace. The cluster must be running and both Helm image tags must be available to it.
 * Tests needing unavailable prerequisites (e.g., Docker, Terraform, `kubectl`, Helm, or a configured VM/SSH key) are reported as `SKIP`; any `FAIL` makes the script exit non-zero.
+
+## Written Answers
+
+### Lab 1
+1. A user-defined bridge provides automatic DNS service discovery, isolates the application from unrelated containers, supports reliable restarts, and gives explicit control over which services share a network. The default bridge lacks useful service-name DNS and has weaker network isolation.
+2. Nginx receives external traffic and forwards `/api/` and `/health` to the backend while `/` is served or forwarded to the frontend. The original client headers preserve host, IP address, and protocol information for logging, authentication, and proxy-aware application behavior.
+
+### Lab 2
+Build and tag each image with a registry and SemVer tag, push to the registry, configure the VM Docker daemon and firewall, pull the host/VM registry image using the VM-reachable address, run PostgreSQL and Redis on an internal network, run the backend without published database/API ports, and publish only port 80 for the frontend or proxy.
+
+### Lab 3
+1. Terraform describes the desired state in HCL and computes actions needed to reach it. Providers translate resource blocks into API calls for platforms such as Docker or a cloud. State records actual resources and metadata so later plans and destroys can be accurate.
+2. `init` downloads providers and initializes the working directory; `plan` previews and validates changes; `apply` executes the approved graph; `destroy` removes resources tracked in state.
+
+### Lab 4
+`apiVersion` identifies the Kubernetes API and resource schema. `kind` identifies the object type. `metadata` stores names and labels. `spec` declares desired configuration. `replicas` is the desired Pod count. `selector` and `template.metadata.labels` connect Deployments to Pods. `template` defines the Pod, while Service `type` controls exposure, `port` is the Service port, and `targetPort` is the Pod container port.
+
+### Lab 5
+Helm stores manifests in a chart and records each release operation as revisions. Install creates revision 1, upgrade creates revision 2, and rollback creates a new revision (for example 3) containing the selected earlier configuration rather than deleting history or overwriting revision 1. Uninstall removes all release-managed resources and normally removes the release record.
+
+### Lab 6
+Prometheus collects and stores time-series metrics and evaluates alert rules. Grafana visualizes Prometheus data through dashboards and datasources. Metrics provide request, latency, error, CPU, and memory signals; alert rules compare these signals with thresholds and enter pending/firing states; dashboards aggregate the same telemetry for diagnosis and incident correlation.
